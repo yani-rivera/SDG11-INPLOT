@@ -1,0 +1,62 @@
+# Versión en español. Solo cambia los textos: datos, colores, orden y tamaños vienen de layers.yaml.
+extends: layers.yaml
+language: es
+
+area: {id: TGU_ES}
+
+poster:
+  title: Todo lo que sostiene a una ciudad
+  subtitle: Tegucigalpa y Comayagüela, capa por capa
+
+viewer:
+  signature: "Mapa: Yanira A Rivera · ORCID 0000-0003-3309-5256"
+  note: "Las torres muestran los apartamentos de Airbnb capturados a mano, no todos los que existen. Cada hexágono lleva el total de su colonia: compare las alturas, no los anchos."
+  cite: {title: Todo lo que sostiene a una ciudad, doi: ""}
+
+# Una entrada por capa, con el nombre que tiene en layers.yaml.
+translate_layers:
+  The land:
+    name: La tierra
+    note: los cerros, con luz del noroeste
+    source: {credit: "Copernicus DEM GLO-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado en el marco de COPERNICUS por la Unión Europea y la ESA"}
+  The paper city:
+    name: La ciudad de papel
+    note: "hoja topográfica de 1983, 1:50,000"
+    source: {credit: "Hojas de 1983: Perry-Castañeda Library Map Collection, Universidad de Texas"}
+  The city from above:
+    name: La ciudad desde arriba
+    note: Sentinel-2, 9 de febrero de 2026
+    source: {credit: Contiene datos modificados de Copernicus Sentinel 2026}
+  Rivers and streams:
+    was: [Rivers and quebradas, Ríos y quebradas]      # nombres anteriores de esta capa
+    name: Ríos y quebradas
+    note: por donde corre el agua
+    source: {credit: © colaboradores de OpenStreetMap (ODbL)}
+  The streets:
+    name: Las calles
+    note: más brillo donde pasan más rutas
+    source: {credit: © colaboradores de OpenStreetMap (ODbL)}
+  The bridges:
+    name: Los puentes
+    note: "{count}, más grandes donde pasan más rutas"
+    name_replace: {"Unnamed bridge": Puente sin nombre, "Bridge on ": "Puente en "}
+    types:
+      w: {label: puente sobre agua}
+      r: {label: puente sobre una calle}
+      o: {label: puente}
+    source: {credit: © colaboradores de OpenStreetMap (ODbL)}
+  The Towers of Welcome:
+    name: Las torres de la bienvenida
+    note: Airbnb, precio por noche, ene–oct 2026
+    viewer_note: "Apartamentos de Airbnb, enero a octubre de 2026. Más alta = más anuncios. Color = precio mediano por noche."
+    few_label: menos de 5
+    key_ends: ["$30", "$80 · más alta = más"]
+    say: "{count} anuncios · ${value:.0f} por noche (mediana)"
+    say_few: menos de 5 anuncios
+    source: {credit: "Precios de Airbnb capturados por la autora; colonias: AMDC 2024"}
+  Coffee and bread:
+    name: Café y pan
+    groups:
+      0: {label: cafés, one: café}
+      1: {label: panaderías, one: panadería}
+    source: {credit: "Overture Maps Places, versión 2026-10-21.0"}

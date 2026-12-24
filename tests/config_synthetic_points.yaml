@@ -1,0 +1,97 @@
+# SDG11-INPLOT configuration.
+# Place names and bounding boxes live in catalogs/areas.csv, not here.
+
+area_id: TGU
+areas_catalog: catalogs/areas.csv
+
+input:
+  type: points              # terrain | raster | points
+  label: "Schools"
+  subtitle: "Where schools are · synthetic test data"
+
+points:
+  file: data/raw/synthetic_services.csv   # CSV lat/lon (WGS84), GeoJSON or GeoPackage
+  lat_field: lat
+  lon_field: lon
+  id_field: id
+  name_field: name
+  type_field: type
+  filter: { type: school }  # keep only rows matching (a value or a list)
+  weight_field: null        # e.g. enrollment; null = every point counts 1
+  credits: "Synthetic schools and hospitals for testing (not real data)"
+  colocated_points: { action: keep, tolerance_m: 5 }   # keep | merge | flag_only
+
+surface:
+  method: kde               # kde | distance
+  bandwidth_m: 500          # decides the shape: printed on the map
+  resolution_m: 50
+  max_km: 10                # distance only
+
+normalize:
+  by: area                  # kde: area | population ; distance: none
+  population_raster: data/raw/synthetic_pop.tif   # for by: population
+  per: 1000                 # e.g. schools per 1,000 people
+  min_population_density: 200   # blank where fewer people/km² (ratio would explode)
+
+dem:
+  # "copernicus" reads Copernicus GLO-30 COG tiles over HTTPS (only the window needed).
+  # "local" reads a GeoTIFF from local_path (any CRS; it is reprojected).
+  source: local
+  local_path: data/raw/synthetic_dem.tif
+  copernicus_url_template: "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{lat}_00_{lon}_00_DEM/Copernicus_DSM_COG_10_{lat}_00_{lon}_00_DEM.tif"
+  cache_dir: data/raw
+  resolution_m: 30
+
+preprocess:
+  smooth_sigma_px: 2.0      # Gaussian smoothing before contouring (0 = off)
+
+contours:
+  interval_m: 20            # terrain only
+  n_levels: 16              # other surfaces: levels between min and max
+  transform: log            # none | log | sqrt
+  min_value: 0.5            # schools per km²; below = empty
+  min_vertices: 6           # drop tiny contour fragments
+
+tanaka:
+  light_azimuth_deg: 315    # direction the light comes FROM (315 = northwest)
+  light_color: "#f4f1e8"
+  dark_color: "#1b2433"
+  width_min: 0.15
+  width_max: 1.3
+
+shadow:
+  mode: lines               # none | lines (drop shadow under contours) | terrace (stepped paper layers)
+  # Stack as many layers as you like (like QGIS draw effects). First = closest to the lines.
+  # distance_pt: how far it falls, away from the light; alpha: strength;
+  # softness_steps: stacked copies (more = softer); width_scale: lines mode only.
+  layers:
+    - { color: "#0d1418", alpha: 0.55, distance_pt: 1.0, softness_steps: 2, width_scale: 1.5 }   # tight, dark
+    - { color: "#0d1418", alpha: 0.30, distance_pt: 4.0, softness_steps: 6, width_scale: 3.0 }   # wide, soft
+
+render:
+  outputs: [tanaka, hexagons]
+  fill_colormap: [ "#5d7a72", "#8a9a7b", "#b5ab86", "#cdbb98", "#e2d6c0" ]
+  fill_alpha: 1.0
+  background: "#2b3a42"
+  title_color: "#f4f1e8"
+  figure_width_in: 10
+  dpi: 300
+  formats: [png]
+  credits: >-
+    Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018,
+    provided under COPERNICUS by the European Union and ESA
+
+hexagons:
+  grid: flat_hex            # flat_hex | h3
+  cell_area_km2: 1.0
+  value: auto
+  empty_cells: hide
+
+summary:
+  by_city: true
+  boundaries: data/raw/synthetic_cities.geojson
+  name_field: name
+
+output:
+  dir: output
+  run_log: output/run_log.csv

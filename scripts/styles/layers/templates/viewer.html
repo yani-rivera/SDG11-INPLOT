@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--CSP-->
+<meta name="referrer" content="no-referrer">
+<title>/*TITLE*/</title>
+<style>
+:root{color-scheme:dark;--bg:#13212b;--ink:#f4ecdc;--muted:#a9b9c1;--panel:#1b2d39;--line:#3a505d;--gold:#ffd98a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,"Avenir Next",system-ui,sans-serif;
+  display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 350px;grid-template-areas:"stage head" "stage panel"}
+header{grid-area:head;padding:22px 20px 10px;background:var(--panel)}
+h1{font-size:30px;line-height:1.08;margin:0 0 6px;font-weight:700}
+p{margin:0}.soft{color:var(--muted);font-size:14px}
+#stage{grid-area:stage;position:relative;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+canvas:active{cursor:grabbing}
+#info{position:absolute;left:16px;right:16px;bottom:14px;text-align:center;pointer-events:none;font-size:15px;
+  text-shadow:0 0 6px var(--bg),0 0 6px var(--bg)}
+#panel{grid-area:panel;background:var(--panel);overflow-y:auto;padding:8px 20px 24px}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;
+  padding:8px 10px;cursor:pointer}
+button[aria-pressed=true].act{background:var(--gold);color:#13212b;border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row button{flex:1}
+label{display:block;font-size:15px;margin-top:6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold);margin:0;display:block}
+#list{list-style:none;margin:6px 0 14px;padding:0}
+#list li{display:flex;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}
+#list .mv{flex:none;width:40px;min-height:44px;padding:0;border:0;color:var(--muted);font-size:20px}
+#list .mv:disabled{opacity:.25;cursor:default}
+#list .op{flex:0 0 calc(100% - 32px);margin:-6px 0 4px 32px;height:32px;touch-action:pan-y}
+#list .on{flex:1 1 0;display:grid;grid-template-columns:22px 1fr;gap:2px 10px;text-align:left;border:0;
+  border-radius:0;padding:9px 0;align-items:center}
+#list i{width:18px;height:18px;border-radius:5px;border:2px solid var(--gold)}
+#list [aria-pressed=true] i{background:var(--gold)}
+#list [aria-pressed=false]{opacity:.6}
+#list em{grid-column:2;display:flex;flex-wrap:wrap;gap:2px 10px;font-style:normal;font-size:13px;color:var(--muted)}#list em span{white-space:nowrap}#list em b{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px}
+#list small{grid-column:2;color:var(--muted);font-size:13px;line-height:1.35}
+h2{font-size:16px;margin:14px 0 4px}
+.txt{font-size:14px;overflow-wrap:anywhere}
+#sign{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:14px}#sign img{width:88px;height:auto}
+@media(max-width:820px){
+  html,body{height:auto}
+  body{display:block}
+  header{padding:16px 16px 10px;background:var(--bg)}h1{font-size:27px}
+  #stage{height:66vh;height:66svh;min-height:380px}
+  #panel{padding:8px 16px 28px;overflow:visible}
+}
+@media(max-height:520px) and (orientation:landscape){#stage{min-height:0;height:88vh;height:88svh}}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><p class="soft" id="subtitle"></p></header>
+<div id="stage">
+  <canvas id="map" tabindex="0" role="img" aria-label="{{canvas}}"></canvas>
+  <p id="info" aria-live="polite">{{hint}}</p>
+</div>
+<div id="panel">
+  <label for="gap">{{apart}}</label>
+  <input type="range" id="gap" min="0" max="60" value="34">
+  <div class="row"><button id="flat" class="act" aria-pressed="false">{{flat}}</button><button id="spin" class="act" aria-pressed="false">{{spin}}</button><button id="reset">{{reset}}</button></div>
+  <h2>{{layers}}</h2>
+  <p class="soft">{{layers_help}}</p>
+  <ul id="list"></ul>
+  <h2>{{how_to_cite}}</h2>
+  <p class="txt" id="cite"></p>
+  <div class="row"><button id="copy">{{copy}}</button></div>
+  <h2>{{sources}}</h2>
+  <p class="soft" id="credits"></p>
+  <p class="soft" id="note"></p>
+  <div id="sign"><img id="logo" alt=""><span id="author"></span></div>
+</div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+"use strict";
+const D=JSON.parse(document.getElementById("data").textContent), $=i=>document.getElementById(i);
+const cv=$("map"), side=document.createElement("canvas"), H=D.height, L=D.layers, BG="#13212b", GOLD="#ffd98a", INK="#f4ecdc";
+let ctx=cv.getContext("2d");
+const sideCtx=side.getContext("2d");
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+for(const k of ["title","subtitle","cite","credits","note","author"]) $(k).textContent=D[k]||"";
+if(D.logo) $("logo").src=D.logo; else $("logo").remove();
+
+// ---- layers ---------------------------------------------------------------
+const Q=D.scale;                                   // coordinates are stored as integers
+function toPath(groups,closed){
+  return groups.map(g=>{const p=new Path2D();
+    for(const a of g.paths){p.moveTo(a[0]/Q,a[1]/Q);for(let i=2;i<a.length;i+=2)p.lineTo(a[i]/Q,a[i+1]/Q);if(closed)p.closePath();}
+    return {p,color:g.color,width:g.width,dash:g.dash};});
+}
+const VEC=l=>l.type==="lines"||l.type==="rings";
+function bitmap(l){                                // quick copy of line layers, used while moving
+  const W=1500,c=document.createElement("canvas");c.width=W;c.height=Math.round(W*H);
+  const x=c.getContext("2d"),m=new DOMMatrix([W,0,0,-W,0,W*H]);
+  paintVec(x,l,m,W/620);return c;
+}
+function paintVec(x,l,m,k){
+  x.lineCap=x.lineJoin="round";
+  for(const g of l.vec){const p=new Path2D();p.addPath(g.p,m);
+    if(l.type==="rings"){x.fillStyle=g.color;x.fill(p,"evenodd");}
+    else{x.strokeStyle=g.color;x.lineWidth=g.width*k;x.setLineDash(g.dash?[8*k,5*k]:[]);x.stroke(p);x.setLineDash([]);}}
+}
+L.forEach((l,i)=>{l.on=true;l.a=1;l.z=i;l.o=1;                 // o = opacity set by the viewer
+  if(l.type==="image"){l.img=new Image();l.img.onload=()=>kick();l.img.src=l.src;}
+  if(VEC(l)){l.vec=toPath(l.groups,l.type==="rings");l.bmp=bitmap(l);}
+});
+
+// ---- view -----------------------------------------------------------------
+const HOME={turn:-24,tilt:30,gap:D.gap||Math.min(.34,1.75/L.length),zoom:1,ox:0,oy:0};
+const V={...HOME,gap:calm?HOME.gap:0,tilt:calm?30:80,turn:calm?-24:0}, T={...HOME};
+let w=0,h=0,dpr=1,raf=0,last=0,moved=0,spin=false,thread=null,R={};
+const rad=Math.PI/180;
+function setup(){
+  const ct=Math.cos(V.turn*rad),st=Math.sin(V.turn*rad),sp=Math.sin(V.tilt*rad),cp=Math.cos(V.tilt*rad);
+  const n=Math.max(1,L.filter(l=>l.on).length), wide=Math.abs(ct)+Math.abs(st)*H, deep=Math.abs(st)+Math.abs(ct)*H;
+  const vis=L.filter(l=>l.on),tops=vis[vis.length-1],head=tops&&tops.type==="towers"?.24:.17;
+  const tall=deep*sp+V.gap*(n-1)*cp+head*cp;
+  const S=Math.min((w-(w>700?210:36))/Math.max(wide,1.12),(h-76)/tall)*V.zoom;
+  R={ct,st,sp,cp,S,cx:w/2+V.ox-(w>700?60:0),cy:(h-34)/2+V.oy+(head/2-.01)*cp*S+6,mid:(n-1)/2};
+}
+const P=(x,y,z)=>{const X=x-.5,Y=y-H/2;            // map position + height -> screen
+  return [R.cx+R.S*(X*R.ct-Y*R.st), R.cy-R.S*((X*R.st+Y*R.ct)*R.sp+(z-R.mid)*V.gap*R.cp)];};
+const lift=(p,d)=>[p[0],p[1]-d*R.S*R.cp];
+function plane(z){const o=P(0,0,z),S=R.S;return new DOMMatrix([S*R.ct,-S*R.st*R.sp,-S*R.st,-S*R.ct*R.sp,o[0],o[1]]);}
+function quad(z,dy=0){ctx.beginPath();[[0,0],[1,0],[1,H],[0,H]].forEach((c,i)=>{const p=P(c[0],c[1],z);ctx[i?"lineTo":"moveTo"](p[0],p[1]+dy);});ctx.closePath();}
+function dot(p,r,fill,line,lw){ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);if(fill){ctx.fillStyle=fill;ctx.fill();}if(line){ctx.strokeStyle=line;ctx.lineWidth=lw;ctx.stroke();}}
+function text(s,x,y,align,color,size,bold){ctx.font=(bold?"600 ":"")+size+'px Poppins,"Avenir Next",system-ui,sans-serif';ctx.textAlign=align;
+  ctx.lineJoin="round";ctx.strokeStyle=BG;ctx.lineWidth=4;ctx.strokeText(s,x,y);ctx.fillStyle=color;ctx.fillText(s,x,y);}
+
+const tint=(c,f)=>"rgb("+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*f)).join()+")";
+for(const l of L)if(l.type==="towers"){for(const p of l.places)p.push(tint(p[1],.86),tint(p[1],.72),tint(p[1],.62));
+  l.hex=l.hex.map(([p,h,c,b])=>{const xy=[];for(let i=0;i<12;i+=2)xy.push([c[i]/Q,c[i+1]/Q]);
+    return {p,h,b,xy,cx:xy.reduce((s,q)=>s+q[0],0)/6,cy:xy.reduce((s,q)=>s+q[1],0)/6};});}
+const depth=t=>(t.cx-.5)*R.st+(t.cy-H/2)*R.ct;     // larger = farther away
+const towerUp=l=>Math.min(l.tall,L[L.length-1]===l||!L.slice(L.indexOf(l)+1).some(o=>o.on)?1:V.gap*.8);
+function drawTowers(l){
+  const up=towerUp(l);l.hex.sort((a,b)=>depth(b)-depth(a));ctx.lineWidth=.6;
+  for(const t of l.hex){const P0=t.xy.map(c=>P(c[0],c[1],l.z)),pl=l.places[t.p],mx=(P0[0][0]+P0[3][0])/2,my=(P0[0][1]+P0[3][1])/2;
+    if(R.cp>.03)for(let i=0;i<6;i++){const a=P0[i],b=P0[(i+1)%6],lo=t.b[i];if(lo>=t.h||(a[1]+b[1])/2<=my+.01)continue;
+      const q=[lift(a,lo*up),lift(b,lo*up),lift(b,t.h*up),lift(a,t.h*up)];
+      ctx.fillStyle=ctx.strokeStyle=(a[0]+b[0])/2<mx?pl[2]:pl[3];ctx.beginPath();q.forEach((c,j)=>ctx[j?"lineTo":"moveTo"](...c));ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.strokeStyle=pl[4];ctx.beginPath();for(let k=l.step;k<t.h;k+=l.step)if(k>lo){ctx.moveTo(...lift(a,k*up));ctx.lineTo(...lift(b,k*up));}ctx.stroke();}
+    ctx.fillStyle=pl[1];ctx.strokeStyle=pl[2];ctx.beginPath();P0.forEach((c,j)=>ctx[j?"lineTo":"moveTo"](...lift(c,t.h*up)));ctx.closePath();ctx.fill();ctx.stroke();}
+}
+function inside(p,x,y){let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r;return r;}
+function pickTower(x,y){for(const l of L)if(l.on&&l.o>=.05&&l.type==="towers"){const up=towerUp(l);
+  for(const t of [...l.hex].sort((a,b)=>depth(a)-depth(b))){const n=1+Math.ceil(t.h*12);
+    for(let k=0;k<=n;k++)if(inside(t.xy.map(c=>lift(P(c[0],c[1],l.z),t.h*up*k/n)),x,y))return {t,l};}}return null;}
+
+function seeThrough(l,still,glass){                // draw the whole layer aside, then lay it down with its opacity
+  if(l.o>=.995)return drawLayer(l,still,glass);if(l.o<.01)return;
+  if(side.width!==cv.width||side.height!==cv.height){side.width=cv.width;side.height=cv.height;}
+  const main=ctx;ctx=sideCtx;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,w,h);
+  try{drawLayer(l,still,glass);}finally{ctx=main;}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=l.o;ctx.drawImage(side,0,0);ctx.restore();
+}
+function drawLayer(l,still,glass){              // glass = a clear plane, so towers just below stay visible
+  const open=Math.min(1,V.gap*R.cp/.12), m=plane(l.z), base=l.a;
+  ctx.globalAlpha=base*(glass?.06:.3)*open;ctx.fillStyle="#000";quad(l.z,7);ctx.fill();
+  ctx.globalAlpha=base;
+  if(l.type==="image"){
+    if(l.img.complete&&l.img.naturalWidth){ctx.save();ctx.transform(m.a,m.b,m.c,m.d,m.e,m.f);
+      ctx.transform(1/l.img.naturalWidth,0,0,-H/l.img.naturalHeight,0,H);ctx.drawImage(l.img,0,0);ctx.restore();}
+  }else{ctx.globalAlpha=base*(glass?.18:.84)*open;ctx.fillStyle="#1d303c";quad(l.z);ctx.fill();ctx.globalAlpha=base;}
+  const k=Math.max(.8,R.S/520);
+  if(l.vec){
+    if(still){ctx.save();quad(l.z);ctx.clip();paintVec(ctx,l,m,k);ctx.restore();}
+    else{ctx.save();ctx.transform(m.a,m.b,m.c,m.d,m.e,m.f);ctx.transform(1/l.bmp.width,0,0,-1/l.bmp.width,0,H);ctx.drawImage(l.bmp,0,0);ctx.restore();}
+  }
+  ctx.strokeStyle="#9fb0b8";ctx.lineWidth=.8;ctx.globalAlpha=base*.6;quad(l.z);ctx.stroke();ctx.globalAlpha=base;
+  if(l.trees){l.trees.sort((a,b)=>(b[0]*R.st+b[1]*R.ct)-(a[0]*R.st+a[1]*R.ct));const [c,e,b]=l.treeColors;
+    for(const t of l.trees){const p=P(t[0]/Q,t[1]/Q,l.z),q=lift(p,.022*t[2]);ctx.strokeStyle=b;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();dot(q,3.4*k*t[2],c,e,.8);}}
+  if(l.type==="dots"||l.type==="lines"&&l.points)for(const q of l.points){const s=l.styles[q[3]],p=P(q[0]/Q,q[1]/Q,l.z),r=q[2]*k;
+    s.filled?dot(p,r,s.color,BG,.8):dot(p,r,null,s.color,1.3);}
+  if(l.type==="pins")for(const q of l.points){const s=l.styles[q[3]],p=P(q[0]/Q,q[1]/Q,l.z),t=lift(p,.035);
+    ctx.strokeStyle=s.color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...t);ctx.stroke();dot(t,3*k,s.color,BG,.8);}
+  if(l.type==="towers")drawTowers(l);
+  ctx.globalAlpha=1;
+}
+function threads(l,next,top){
+  const tags=[];const all=D.landmarks.map(m=>({x:m[1]/Q,y:m[2]/Q,name:m[0],c:GOLD}));if(thread)all.push({...thread,c:"#fff"});
+  for(const t of all){const p=P(t.x,t.y,l.z),e=top?lift(p,l.type==="towers"?.17:.1):P(t.x,t.y,next.z);
+    if(top){ctx.font='13px Poppins,"Avenir Next",system-ui,sans-serif';const hw=ctx.measureText(t.name).width/2+5;   // lift names that would touch
+      for(let g=0;g<9;g++){const c=tags.find(q=>Math.abs(q[0]-e[0])<q[2]+hw&&Math.abs(q[1]-e[1])<16);if(!c)break;e[1]=c[1]-16.5;}if(t.name)tags.push([e[0],e[1],hw]);}
+    ctx.strokeStyle=t.c;ctx.lineWidth=t.c===GOLD?1.1:1.8;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...e);ctx.stroke();
+    dot(p,t.c===GOLD?3:4.5,BG,t.c,1.6);
+    if(top)text(t.name,e[0],e[1]-7,"center",t.c,13);}
+}
+function draw(still){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);setup();
+  const vis=L.filter(l=>l.a>.01).sort((a,b)=>a.z-b.z);
+  vis.forEach((l,i)=>{seeThrough(l,still,i>0&&vis[i-1].type==="towers");threads(l,vis[i+1],i===vis.length-1);});
+  if(w>=560&&V.gap*R.cp>.1)for(const l of vis){
+    let b=null;for(const c of [[0,0],[1,0],[1,H],[0,H]]){const p=P(c[0],c[1],l.z);if(!b||p[0]>b[0])b=p;}
+    ctx.globalAlpha=l.a;const fits=b[0]+175<w;text(l.name,fits?b[0]+10:Math.min(b[0],w-10),b[1]+(fits?5:16),fits?"left":"right",INK,w>700?15:13,true);ctx.globalAlpha=1;}
+}
+
+// ---- motion ---------------------------------------------------------------
+function kick(){moved=performance.now();if(!raf){last=moved;raf=requestAnimationFrame(tick);}}
+function tick(t){
+  const dt=Math.min(60,t-last);last=t;let busy=false;const e=calm?1:1-Math.exp(-dt/140);
+  if(spin)T.turn+=dt*.012;
+  for(const k in T){const d=T[k]-V[k];if(Math.abs(d)>.0008){V[k]+=d*e;busy=true;}else V[k]=T[k];}
+  let s=0;for(const l of L){const a=l.on?1:0,z=l.on?s++:l.z;
+    if(Math.abs(a-l.a)>.005||Math.abs(z-l.z)>.002){l.a+=(a-l.a)*e;l.z+=(z-l.z)*e;busy=true;}else{l.a=a;l.z=z;}}
+  const still=!busy&&!spin&&performance.now()-moved>160;draw(still);
+  raf=still?0:requestAnimationFrame(tick);
+}
+new ResizeObserver(()=>{const b=cv.getBoundingClientRect();w=b.width;h=b.height;dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);setup();draw(false);kick();}).observe(cv);
+
+// ---- controls -------------------------------------------------------------
+const clampT=()=>{T.tilt=Math.max(8,Math.min(90,T.tilt));T.zoom=Math.max(.6,Math.min(6,T.zoom));};
+const say=s=>{$("info").textContent=s;};
+const fill=(s,x)=>s.replace(/\{\w+\}/,()=>x);
+const press=(b,on)=>b.setAttribute("aria-pressed",on);
+function setSpin(on){spin=on&&!calm;press($("spin"),spin);kick();}
+let flat=false;
+function setFlat(on){flat=on;press($("flat"),on);setSpin(false);
+  const near=Math.round(V.turn/360)*360;
+  Object.assign(T,on?{turn:near,tilt:90,gap:0,ox:0,oy:0}:{turn:near+HOME.turn,tilt:HOME.tilt,gap:HOME.gap,ox:0,oy:0});$("gap").value=T.gap*100;kick();}
+const loose=()=>{if(flat){flat=false;press($("flat"),false);}};
+if(calm)$("spin").remove();else $("spin").onclick=()=>{if(flat)setFlat(false);setSpin(!spin);};
+$("flat").onclick=()=>setFlat(!flat);
+$("reset").onclick=()=>{thread=null;L.splice(0,L.length,...START);for(const l of L){l.on=true;l.o=1;}rows();setFlat(false);T.zoom=1;say(D.t.hint);};
+$("gap").oninput=e=>{T.gap=e.target.value/100;if(T.gap>0&&T.tilt>70)T.tilt=HOME.tilt;loose();kick();};
+$("copy").onclick=()=>{const done=s=>{$("copy").textContent=s;setTimeout(()=>{$("copy").textContent=D.t.copy;},1800);};
+  try{navigator.clipboard.writeText(D.cite).then(()=>done(D.t.copied),()=>done(D.t.copy_failed));}catch(_){done(D.t.copy_failed);}};
+const START=[...L];
+function move(l,step){const i=L.indexOf(l),j=i+step;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];rows();
+  const b=$("list").children[L.length-1-j].querySelector(step>0?".up":".down");(b.disabled?b.parentNode.querySelector(".mv:not(:disabled)"):b).focus({preventScroll:true});kick();}
+function rows(){                                   // top layer first, as on the map
+  const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt)e.textContent=txt;return e;};
+  $("list").replaceChildren(...[...L].reverse().map((l,r)=>{const li=el("li"),b=el("button","on");
+    b.append(el("i"),el("span","",l.name),el("small","",l.note));press(b,l.on);
+    if(l.legend){const em=el("em");for(const [c,t] of l.legend){const q=el("span"),d=el("b");d.style.background=c;q.append(d,t);em.append(q);}b.append(em);}
+    b.onclick=()=>{if(l.on&&L.filter(o=>o.on).length===1)return;l.on=!l.on;press(b,l.on);kick();};
+    const mv=(c,sign,step,off)=>{const m=el("button","mv "+c,sign);m.setAttribute("aria-label",fill(step>0?D.t.move_up:D.t.move_down,l.name));m.disabled=off;m.onclick=()=>move(l,step);return m;};
+    const op=el("input","op");op.type="range";op.min=0;op.max=100;op.step=5;op.value=Math.round(l.o*100);op.id="op"+START.indexOf(l);
+    op.setAttribute("aria-label",fill(D.t.solid,l.name));const show=()=>op.setAttribute("aria-valuetext",fill(D.t.solid_value,op.value));show();
+    op.oninput=()=>{l.o=op.value/100;show();kick();};
+    li.append(b,mv("up","\u2191",1,r===0),mv("down","\u2193",-1,r===L.length-1),op);return li;}));
+}
+rows();$("gap").value=HOME.gap*100;
+
+function pick(x,y){                               // nearest named dot, else the plane under the finger
+  let best=null,bd=16;
+  for(const l of L)if(l.on&&l.o>=.05&&l.points)for(const q of l.points){let p=P(q[0]/Q,q[1]/Q,l.z);if(l.type==="pins")p=lift(p,.035);
+    const d=Math.hypot(p[0]-x,p[1]-y);if(d<=bd){bd=d;best=[q,l];}}
+  const hit=pickTower(x,y);if(hit){thread={x:hit.t.cx,y:hit.t.cy,name:""};say(hit.l.places[hit.t.p][0]);kick();return;}
+  if(best){const [q,l]=best;thread={x:q[0]/Q,y:q[1]/Q,name:""};say(q[4]+" · "+l.styles[q[3]].label);kick();return;}
+  for(const l of [...L].reverse())if(l.on&&l.o>=.05){const c=plane(l.z).inverse().transformPoint(new DOMPoint(x,y));
+    if(c.x>=0&&c.x<=1&&c.y>=0&&c.y<=H){thread={x:c.x,y:c.y,name:""};const [W,So,E,N]=D.bbox;
+      const lat=So+c.y/H*(N-So),lon=W+c.x*(E-W);
+      say((flat?"":l.name+" · ")+D.t.same_spot+": "+Math.abs(lat).toFixed(4)+"° "+(lat<0?"S":"N")+", "+Math.abs(lon).toFixed(4)+"° "+(lon<0?D.t.west:D.t.east));kick();return;}}
+  thread=null;kick();
+}
+const pts=new Map();let travel=0,pinch=null;
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)travel=0;else travel=99;pinch=null;});
+cv.addEventListener("pointermove",e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const [a,b]=[...pts.values()],g={d:Math.hypot(a[0]-b[0],a[1]-b[1]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};
+    if(pinch&&pinch.d>0){T.zoom*=g.d/pinch.d;T.ox+=g.x-pinch.x;T.oy+=g.y-pinch.y;clampT();V.zoom=T.zoom;V.ox=T.ox;V.oy=T.oy;kick();}pinch=g;return;}
+  travel+=Math.abs(dx)+Math.abs(dy);if(travel<6)return;
+  if(e.shiftKey||e.buttons===2||flat){T.ox+=dx;T.oy+=dy;V.ox=T.ox;V.oy=T.oy;}
+  else{if(spin)setSpin(false);T.turn+=dx*.35;T.tilt+=dy*.25;clampT();V.turn=T.turn;V.tilt=T.tilt;}
+  kick();});
+const up=e=>{if(pts.delete(e.pointerId)&&e.type==="pointerup"&&travel<6&&e.button!==2){const b=cv.getBoundingClientRect();pick(e.clientX-b.left,e.clientY-b.top);}pinch=null;};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("wheel",e=>{e.preventDefault();T.zoom*=Math.exp(-e.deltaY*.0015);clampT();kick();},{passive:false});
+cv.addEventListener("keydown",e=>{const k={ArrowLeft:["turn",-8],ArrowRight:["turn",8],ArrowUp:["tilt",5],ArrowDown:["tilt",-5]}[e.key];
+  if(k){T[k[0]]+=k[1];loose();}else if(e.key==="+"||e.key==="=")T.zoom*=1.2;else if(e.key==="-")T.zoom/=1.2;else if(e.key==="0")$("reset").click();else return;
+  e.preventDefault();clampT();kick();});
+}
+</script>
+</body>
+</html>

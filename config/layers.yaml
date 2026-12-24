@@ -1,0 +1,152 @@
+# "Layers" style: flat maps of the same place, stacked as tilted planes.
+# Paths are relative to the project folder. Your other repos sit next to it.
+
+area:
+  id: TGU
+  bbox: [-87.2515, 14.022, -87.1335, 14.128]     # west, south, east, north
+
+stack:
+  shear: 0.36        # how far the planes lean to the right
+  squash: 0.35       # how flat they lie (1 = seen from above)
+  gap: 0.385         # vertical distance between planes (plane side = 1)
+
+poster:
+  label_height: 0.145                          # how far the landmark names float above the top plane
+  title: Everything That Holds a City Up
+  subtitle: Tegucigalpa and Comayagüela, layer by layer
+  author: Yanira A Rivera
+  size_in: [12, 20]
+  dpi: 250
+  formats: [png, pdf]
+  fonts: [BellTopo Sans, Poppins, Avenir Next, DejaVu Sans]    # first one installed is used
+  background: "#13212b"
+  text: "#f4ecdc"
+  muted: "#9fb0b8"
+  plate: "#1d303c"                             # colour of the empty planes
+  thread: "#ffd98a"
+
+viewer:                                        # one self-contained HTML, for phone and desktop
+  make: true
+  image_px: 1400
+  signature: "Map: Yanira A Rivera · ORCID 0000-0003-3309-5256"
+  logo: assets/logo.png
+  note: "The towers show the Airbnb apartments captured by hand, not all that exist. Each hexagon carries its whole neighborhood's total, so compare heights, not widths."                                     # optional line under the sources
+  cite: {author: "Rivera, Y. A.", year: 2026, title: Everything That Holds a City Up, doi: ""}   # add the DOI when you have it
+
+landmarks: catalogs/landmarks_TGU.csv          # threads that run through every plane
+
+# Bottom to top: move a block to rearrange the planes. Four to six planes read best.
+# kinds: image | waterways | water_from_image | lines | points | graded_points
+layers:
+  - name: The land
+    note: "the hills, lit from the northwest"
+    kind: tanaka                               # skipped with a message if no elevation file is found
+    dem:                                       # first match is used: your Tanaka run already downloaded it
+      - data/raw/*TGU*.tif
+      - ../SDG11-TANAKA-STYLE/data/raw/*TGU*.tif
+    interval_m: 25
+    cells: 840
+    smooth_cells: 1.8
+    light_azimuth_deg: 315
+    light: "#f4f1e8"
+    dark: "#1b2433"
+    line_width: [0.15, 1.0]
+    colors: ["#5d7a72", "#8a9a7b", "#b5ab86", "#cdbb98", "#e2d6c0"]
+    source: {from: Copernicus DEM GLO-30, url: "https://dataspace.copernicus.eu", obtained: "see the Tanaka run's provenance",
+             credit: "Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA"}
+
+  - name: The paper city
+    note: "1983 survey sheet, 1:50,000"
+    kind: image
+    manifest: ../SDG11-TGU-EVOLUTION/data/tegucigalpa/sheet.json
+    tint: "#fff6e2"
+    contrast: 1.0
+    source: {from: SDG11-TGU-EVOLUTION, url: "https://doi.org/10.5281/zenodo.23957998", obtained: 2026-12-23,
+             credit: "1983 sheets: Perry-Castañeda Library Map Collection, University of Texas"}
+
+  - name: The city from above
+    note: "Sentinel-2, 9 February 2026"
+    kind: image
+    manifest: ../SDG11-TGU-EVOLUTION/data/tegucigalpa/s2_2026.json
+    contrast: 1.35
+    poster: false                              # in the interactive only, so the poster stays at six planes
+    source: {from: SDG11-TGU-EVOLUTION, url: "https://doi.org/10.5281/zenodo.23957998", obtained: 2026-12-23,
+             credit: "Contains modified Copernicus Sentinel data 2026"}
+
+  - name: Rivers and streams
+    note: "where the water runs"
+    kind: waterways                            # the same file SDG9-HND-NETWORKS uses for its bridges
+    files: ["../SDG9-HND-NETWORKS/data/HND/waterways_260619.geojsonseq"]
+    type_field: waterway
+    types:                                     # most important first (drawn on top)
+      river:  {color: "#5ec8e5", width: 2.4}
+      stream: {color: "#8fdcee", width: 0.75}
+      canal:  {color: "#7fb9cc", width: 0.6}
+      drain:  {color: "#6d9fb0", width: 0.45}
+    source: {from: OpenStreetMap waterways (Geofabrik honduras-260619.osm.pbf),
+             url: "https://download.geofabrik.de/central-america/honduras.html", obtained: 2026-06-20,
+             credit: "© OpenStreetMap contributors (ODbL)"}
+
+  - name: The streets
+    note: "brighter where more routes pass"
+    kind: lines
+    files: ["../SDG9-HND-NETWORKS/site/data/TGU/overview.geojson",
+            "../SDG9-HND-NETWORKS/site/data/TGU/top.geojson",
+            "../SDG9-HND-NETWORKS/site/data/TGU/chunks/*.geojson"]
+    id_field: id                               # drops repeats between files
+    class_field: cl                            # 0 = quiet street, 5 = main route
+    colors: ["#6f8791", "#7f929a", "#96988f", "#b39f78", "#d9ac55", "#ffdf94"]
+    widths: [0.3, 0.35, 0.4, 0.5, 0.7, 1.15]
+    source: {from: SDG9-HND-NETWORKS, url: "https://github.com/yani-rivera/SDG9-HND-NETWORKS", obtained: 2026-12-23,
+             credit: "© OpenStreetMap contributors (ODbL)"}
+
+  - name: The bridges
+    note: "{count}, bigger where more routes pass"
+    kind: graded_points
+    files: ["../SDG9-HND-NETWORKS/site/data/TGU/bridges.geojson"]
+    size_field: b                              # betweenness; dot AREA grows with it
+    size_range: [7, 170]
+    poster: false                              # in the interactive only (six planes on the poster)
+    name_field: n
+    type_field: x
+    types:
+      w: {color: "#ffd98a", edge: "#13212b", filled: true, label: bridge over water}
+      r: {color: "#ffd98a", edge: "#ffd98a", filled: false, line_width: 1.1, label: bridge over a road}
+      o: {color: "#b08a68", edge: "#13212b", filled: true, label: bridge}
+    source: {from: SDG9-HND-NETWORKS, url: "https://github.com/yani-rivera/SDG9-HND-NETWORKS", obtained: 2026-12-23,
+             credit: "© OpenStreetMap contributors (ODbL)"}
+
+  - name: The Towers of Welcome
+    note: "Airbnb price a night, Jan–Oct 2026"
+    viewer_note: "Airbnb apartments, January to October 2026. Taller = more listings. Color = median price a night."
+    kind: towers                               # hexagons exported by a 3D hexagon run
+    file: data/local/poster_TGU_2026_hexagons_3d_swap.gpkg
+    layer: hexagons_Apartment
+    fields: {name: neighborhood, count: n_listings, value: median}
+    tower_height: 0.145                        # tallest tower (map width = 1)
+    line_every: 25                             # one band on a tower = 25 listings
+    min_count: 5                               # below this: gray, no count and no price anywhere in the output
+    few_color: "#a9a99f"
+    few_label: fewer than 5
+    classes:                                   # median price per night, USD
+      - {below: 40, label: "$30–40", color: "#f8dccb"}
+      - {below: 50, label: "$40–50", color: "#f2bfa8"}
+      - {below: 60, label: "$50–60", color: "#e89d93"}
+      - {below: 70, label: "$60–70", color: "#d37a85"}
+      - {below: 1000, label: "$70–80", color: "#b0607c"}
+    key_ends: ["$30", "$80 · taller = more"]
+    say: "{count} listings · ${value:.0f} a night (median)"
+    say_few: fewer than 5 listings
+    source: {from: SDG11-TGU-AIRBNB, url: "own capture, pages saved by hand", obtained: 2026-10,
+             credit: "Airbnb asking prices captured by the author; neighborhoods AMDC 2024"}
+
+  - name: Coffee and bread
+    note: "{counts}"                           # filled with the number of places on the map
+    kind: points
+    files: ["../SDG11-CITY-PLACES/docs/data/places/-88_14.json"]
+    groups:                                    # value in the 3rd column of each place
+      0: {label: coffee places, one: coffee place, color: "#ff9d5c"}
+      1: {label: bakeries, one: bakery, color: "#ffe08a"}
+    pin_height: 0.035
+    source: {from: SDG11-CITY-PLACES, url: "https://github.com/yani-rivera/SDG11-CITY-PLACES", obtained: 2026-12-23,
+             credit: "Overture Maps Places, release 2026-10-21.0"}

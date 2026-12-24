@@ -1,0 +1,9 @@
+numpy
+matplotlib
+pillow
+pyyaml
+opencv-python
+rasterio
+scipy
+contourpy
+geopandas
