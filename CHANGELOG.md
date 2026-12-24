@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 (2026-12-24)
+
+First public release: terrain, population, points and stacked layers maps, the interactive, and templates for any city or country.
+
 ## 0.8.0 (2026-12-03)
 
 Added
