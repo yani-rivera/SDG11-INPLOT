@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+.venv*/
+data/raw/
+data/local/
+data/aoi/
+output/
+*.gpkg
+config/*.yaml
+!config/layers.yaml
+!config/layers_es.yaml
+catalogs/areas.csv
