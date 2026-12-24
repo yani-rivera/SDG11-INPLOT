@@ -11,7 +11,7 @@ poster:
 viewer:
   signature: "Mapa: Yanira A Rivera · ORCID 0000-0003-3309-5256"
   note: "Las torres muestran los apartamentos de Airbnb capturados a mano, no todos los que existen. Cada hexágono lleva el total de su colonia: compare las alturas, no los anchos."
-  cite: {title: Todo lo que sostiene a una ciudad, doi: ""}
+  cite: {title: Todo lo que sostiene a una ciudad, doi: "10.5281/zenodo.25613445"}
 
 # Una entrada por capa, con el nombre que tiene en layers.yaml.
 translate_layers:

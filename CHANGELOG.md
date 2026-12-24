@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Adds the DOI to the map, the citation file and the README.
+
 ## 1.0.1 (2026-12-24)
 
 - Adds the templates for any city or country announced in 1.0.0 (`config/templates/`, `catalogs/templates/`).

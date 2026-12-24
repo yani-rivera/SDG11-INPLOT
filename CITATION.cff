@@ -10,6 +10,7 @@ authors:
     orcid: "https://orcid.org/0000-0003-3309-5256"
 repository-code: "https://github.com/yani-rivera/SDG11-INPLOT"
 url: "https://yani-rivera.github.io/SDG11-INPLOT/"
+doi: 10.5281/zenodo.25613445
 license: MIT
 keywords:
   - cartography

@@ -31,7 +31,7 @@ viewer:                                        # one self-contained HTML, for ph
   signature: "Map: Yanira A Rivera · ORCID 0000-0003-3309-5256"
   logo: assets/logo.png
   note: "The towers show the Airbnb apartments captured by hand, not all that exist. Each hexagon carries its whole neighborhood's total, so compare heights, not widths."                                     # optional line under the sources
-  cite: {author: "Rivera, Y. A.", year: 2026, title: Everything That Holds a City Up, doi: ""}   # add the DOI when you have it
+  cite: {author: "Rivera, Y. A.", year: 2026, title: Everything That Holds a City Up, doi: "10.5281/zenodo.25613445"}
 
 landmarks: catalogs/landmarks_TGU.csv          # threads that run through every plane
 

@@ -1,5 +1,9 @@
 # SDG11-INPLOT: one surface, many maps, in pure Python
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25613445.svg)](https://doi.org/10.5281/zenodo.25613445)
+
+**See it live:** [Everything That Holds a City Up](https://yani-rivera.github.io/SDG11-INPLOT/)
+
 Turns one surface into maps: terrain, a raster such as population, or lat/lon points such as schools become illuminated-contour (Tanaka), hexagon and 3-D hexagon maps, with a summary per zone. It works for any city or country: places live in `catalogs/areas.csv`, not in the code. The code package is `inplot`; every output carries its data sources and methods. It needs no GIS software and works the same on Windows, macOS and Linux.
 
 Each contour segment is coloured by which way it faces the light: light where the slope faces the light source, dark where it faces away. Width grows with how directly the slope faces towards or away from the light.
