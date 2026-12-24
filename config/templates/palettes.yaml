@@ -1,0 +1,17 @@
+# SDG11-INPLOT palette settings
+library: catalogs/palettes_custom.yaml     # your saved palettes
+output_dir: output/palettes                # proof sheets, catalog CSV, provenance JSON
+
+defaults:
+  n: 9                                     # colours sampled from continuous ramps
+  ramp_range: [0.0, 1.0]
+  tanaka:
+    ramp_range: [0.15, 0.80]               # trims ends so light/shadow lines stay visible
+    light: "#ffffff"
+    shadow: "#1a1a1a"
+
+checks:
+  monotonic_tolerance: 2.0                 # J' units a sequential ramp may wobble
+  min_lightness_span: 30                   # J' span below this is weak in greyscale
+  min_category_distance: 10                # CAM02-UCS distance between any two categories
+  min_line_contrast: 15                    # J' gap between Tanaka lines and the ground

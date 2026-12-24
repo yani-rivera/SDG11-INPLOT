@@ -1,0 +1,62 @@
+# PLANTILLA en español. Solo cambia los textos: datos, colores, orden y tamaños vienen de layers.yaml.
+# Cópiela a config/layers_es.yaml y cambie las líneas marcadas con <- CAMBIAR.
+extends: layers.yaml
+language: es
+
+area: {id: CITY_ES}                            # <- CAMBIAR
+
+poster:
+  title: Mi ciudad, capa por capa              # <- CAMBIAR
+  subtitle: Nombre de la ciudad, país          # <- CAMBIAR
+
+viewer:
+  signature: "Mapa: Su Nombre"                 # <- CAMBIAR
+  note: ""
+  cite: {title: "Mi ciudad, capa por capa", doi: ""}   # <- CAMBIAR
+
+# Una entrada por capa, con el mismo nombre que tiene en layers.yaml.
+translate_layers:
+  The land:
+    name: La tierra
+    note: los cerros, con luz del noroeste
+    source: {credit: "Copernicus DEM GLO-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado en el marco de COPERNICUS por la Unión Europea y la ESA"}
+  The old map:
+    name: El mapa antiguo
+    note: hoja topográfica, año y escala       # <- CAMBIAR
+    source: {credit: <crédito que pide la mapoteca>}
+  From above:
+    name: Desde arriba
+    note: Sentinel-2, día de mes de año        # <- CAMBIAR
+    source: {credit: Contiene datos modificados de Copernicus Sentinel <año>}
+  Rivers and streams:
+    name: Ríos y arroyos                       # la palabra de su país: quebradas, esteros, riachuelos...
+    note: por donde corre el agua
+    source: {credit: © colaboradores de OpenStreetMap (ODbL)}
+  The streets:
+    name: Las calles
+    note: más brillo donde pasan más rutas
+    source: {credit: © colaboradores de OpenStreetMap (ODbL)}
+  The bridges:
+    name: Los puentes
+    note: "{count}, más grandes donde pasan más rutas"
+    name_replace: {"Unnamed bridge": Puente sin nombre, "Bridge on ": "Puente en "}   # palabras en inglés dentro de los datos
+    types:
+      water: {label: puente sobre agua}
+      road:  {label: puente sobre una calle}
+      other: {label: puente}
+    source: {credit: © colaboradores de OpenStreetMap (ODbL)}
+  The towers:
+    name: Las torres
+    note: precio por noche, año                # <- CAMBIAR
+    viewer_note: "Más alta = más anuncios. Color = precio mediano por noche."
+    few_label: menos de 5
+    key_ends: ["$30", "$70+ · más alta = más"]
+    say: "{count} anuncios · ${value:.0f} por noche (mediana)"
+    say_few: menos de 5 anuncios
+    source: {credit: <crédito>}
+  Coffee and bread:
+    name: Café y pan
+    groups:
+      0: {label: cafés, one: café}
+      1: {label: panaderías, one: panadería}
+    source: {credit: "Overture Maps Places, versión <versión>"}

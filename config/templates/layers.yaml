@@ -1,0 +1,148 @@
+# "Layers" style TEMPLATE: flat maps of the same place, stacked as tilted planes. For any city or country.
+# Copy this file to config/layers.yaml and change every line marked <- CHANGE.
+# Paths are relative to the project folder. File formats: config/templates/README.md
+# Delete the layers you have no data for: any number from one works, four to six read best.
+
+area:
+  id: CITY                                     # <- CHANGE: short code, used in file names
+  bbox: [0.00, 0.00, 0.12, 0.11]               # <- CHANGE: west, south, east, north, in degrees
+
+stack:
+  shear: 0.36        # how far the planes lean to the right
+  squash: 0.35       # how flat they lie (1 = seen from above)
+  gap: 0.385         # vertical distance between planes (plane side = 1)
+
+poster:
+  title: My City, Layer by Layer               # <- CHANGE
+  subtitle: City name, country                 # <- CHANGE
+  author: Your Name                            # <- CHANGE
+  label_height: 0.145                          # how far the landmark names float above the top plane
+  size_in: [12, 20]
+  dpi: 250
+  formats: [png, pdf]
+  fonts: [Poppins, DejaVu Sans]                # first one installed is used
+  background: "#13212b"
+  text: "#f4ecdc"
+  muted: "#9fb0b8"
+  plate: "#1d303c"                             # colour of the empty planes
+  thread: "#ffd98a"
+
+viewer:                                        # one self-contained HTML, for phone and desktop
+  make: true
+  image_px: 1400
+  signature: "Map: Your Name"                  # <- CHANGE (add your ORCID if you have one)
+  logo: null                                   # optional PNG, e.g. assets/my_logo.png
+  note: ""                                     # optional line under the sources: say here what your data does not show
+  cite: {author: "Surname, N.", year: 2026, title: "My City, Layer by Layer", doi: ""}   # <- CHANGE
+
+landmarks: catalogs/landmarks_CITY.csv         # <- CHANGE: threads that run through every plane
+
+# Bottom to top: move a block to rearrange the planes.
+# kinds: tanaka | image | waterways | water_from_image | lines | points | graded_points | towers
+# `poster: false` keeps a layer in the interactive only. `source` is required: say where the data came from.
+layers:
+  - name: The land
+    note: "the hills, lit from the northwest"
+    kind: tanaka                               # skipped if no elevation file is found
+    dem: [data/raw/CITY_elevation.tif]         # <- CHANGE: GeoTIFF in any projection, covering the whole bbox
+    interval_m: 25                             # smaller for flat places, larger for mountains
+    cells: 840
+    smooth_cells: 1.8
+    light_azimuth_deg: 315
+    light: "#f4f1e8"
+    dark: "#1b2433"
+    line_width: [0.15, 1.0]
+    colors: ["#5d7a72", "#8a9a7b", "#b5ab86", "#cdbb98", "#e2d6c0"]
+    source: {from: Copernicus DEM GLO-30, url: "https://dataspace.copernicus.eu", obtained: YYYY-MM-DD,
+             credit: "Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA"}
+
+  - name: The old map
+    note: "survey sheet, year and scale"       # <- CHANGE
+    kind: image
+    manifest: data/local/CITY_old_map/map.json # <- CHANGE
+    tint: "#fff6e2"
+    contrast: 1.0
+    source: {from: <map library>, url: "<page>", obtained: YYYY-MM-DD, credit: "<credit asked by the library>"}
+
+  - name: From above
+    note: "Sentinel-2, day month year"         # <- CHANGE
+    kind: image
+    manifest: data/local/CITY_satellite/map.json   # <- CHANGE
+    contrast: 1.35
+    poster: false
+    source: {from: Copernicus Sentinel-2, url: "https://dataspace.copernicus.eu", obtained: YYYY-MM-DD,
+             credit: "Contains modified Copernicus Sentinel data <year>"}
+
+  - name: Rivers and streams
+    note: "where the water runs"
+    kind: waterways
+    files: [data/local/CITY_waterways.geojson] # <- CHANGE: .geojson or .geojsonseq
+    type_field: waterway
+    types:                                     # most important first (drawn on top)
+      river:  {color: "#5ec8e5", width: 2.4}
+      stream: {color: "#8fdcee", width: 0.75}
+      canal:  {color: "#7fb9cc", width: 0.6}
+      drain:  {color: "#6d9fb0", width: 0.45}
+    source: {from: OpenStreetMap waterways, url: "https://download.geofabrik.de", obtained: YYYY-MM-DD,
+             credit: "© OpenStreetMap contributors (ODbL)"}
+
+  - name: The streets
+    note: "brighter where more routes pass"
+    kind: lines
+    files: [data/local/CITY_streets.geojson]   # <- CHANGE
+    id_field: id                               # drops repeats between files
+    class_field: class                         # whole number: 0 = quiet street, 5 = main route
+    colors: ["#6f8791", "#7f929a", "#96988f", "#b39f78", "#d9ac55", "#ffdf94"]    # one per class
+    widths: [0.3, 0.35, 0.4, 0.5, 0.7, 1.15]
+    source: {from: OpenStreetMap streets, url: "https://download.geofabrik.de", obtained: YYYY-MM-DD,
+             credit: "© OpenStreetMap contributors (ODbL)"}
+
+  - name: The bridges                          # or any points with a size: hospitals by beds, schools by students...
+    note: "{count}, bigger where more routes pass"
+    kind: graded_points
+    files: [data/local/CITY_bridges.geojson]   # <- CHANGE
+    size_field: value                          # number; dot AREA grows with it
+    size_range: [7, 170]
+    poster: false
+    name_field: name
+    type_field: type
+    types:                                     # one per value found in type_field
+      water: {color: "#ffd98a", edge: "#13212b", filled: true, label: bridge over water}
+      road:  {color: "#ffd98a", edge: "#ffd98a", filled: false, line_width: 1.1, label: bridge over a road}
+      other: {color: "#b08a68", edge: "#13212b", filled: true, label: bridge}
+    source: {from: OpenStreetMap bridges, url: "https://download.geofabrik.de", obtained: YYYY-MM-DD,
+             credit: "© OpenStreetMap contributors (ODbL)"}
+
+  - name: The towers
+    note: "price a night, year"                # <- CHANGE
+    viewer_note: "Taller = more listings. Color = median price a night."
+    kind: towers                               # hexagons exported by a 3D hexagon run
+    file: data/local/CITY_hexagons.gpkg        # <- CHANGE. Keep it out of GitHub if it holds small counts
+    layer: hexagons
+    fields: {name: neighborhood, count: n_listings, value: median}
+    tower_height: 0.145                        # tallest tower (map width = 1)
+    line_every: 25                             # one band on a tower = 25 listings
+    min_count: 5                               # below this: gray, no count and no value anywhere in the output
+    few_color: "#a9a99f"
+    few_label: fewer than 5
+    classes:                                   # <- CHANGE to your own values and currency
+      - {below: 40, label: "$30–40", color: "#f8dccb"}
+      - {below: 50, label: "$40–50", color: "#f2bfa8"}
+      - {below: 60, label: "$50–60", color: "#e89d93"}
+      - {below: 70, label: "$60–70", color: "#d37a85"}
+      - {below: 1000000, label: "$70 or more", color: "#b0607c"}
+    key_ends: ["$30", "$70+ · taller = more"]
+    say: "{count} listings · ${value:.0f} a night (median)"
+    say_few: fewer than 5 listings
+    source: {from: <your data>, url: "<page or how it was collected>", obtained: YYYY-MM-DD, credit: "<credit>"}
+
+  - name: Coffee and bread                     # or any places in groups
+    note: "{counts}"                           # filled with the number of places on the map
+    kind: points
+    files: [data/local/CITY_places.json]       # <- CHANGE
+    groups:                                    # value in the 3rd column of each place
+      0: {label: coffee places, one: coffee place, color: "#ff9d5c"}
+      1: {label: bakeries, one: bakery, color: "#ffe08a"}
+    pin_height: 0.035
+    source: {from: Overture Maps Places, url: "https://overturemaps.org", obtained: YYYY-MM-DD,
+             credit: "Overture Maps Places, release <release>"}

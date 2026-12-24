@@ -1,4 +1,7 @@
 # Changelog: layers style
+## 0.9.1 (2026-12-24)
+- Clean templates for any city or country in `config/templates/` and `catalogs/templates/`, with a guide to the file formats.
+- If a config is missing, the message says which template to copy.
 ## 0.9.0 (2026-12-24)
 - Spanish version: `config/layers_es.yaml`. It only holds the texts; data, colours and order come from `layers.yaml`.
 - A config can now say `extends: other.yaml` and change only what is different.

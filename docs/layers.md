@@ -87,6 +87,10 @@ Run `git status` and stop if you see a `.tif` or a `.gpkg`.
 **Publish the interactive:** copy `index.html` to the folder GitHub Pages serves. Everything is inside that one file.
 Add your DOI in `viewer.cite.doi`.
 
+## Your own city or country
+
+Start from the templates in `config/templates/` (see the README there).
+
 ## Change it
 
 Order, colours, tilt and spacing are in `config/layers.yaml`; landmark names are in `catalogs/landmarks_TGU.csv`.

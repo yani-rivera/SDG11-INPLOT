@@ -1,0 +1,110 @@
+# SDG11-INPLOT configuration.
+# Place names and bounding boxes live in catalogs/areas.csv, not here.
+
+area_id: CITY             # an area_id from catalogs/areas.csv
+areas_catalog: catalogs/areas.csv
+
+# 1. WHAT - the input type decides which blocks below are required.
+#    terrain: needs `dem:`      raster: needs `raster:` (see config/population.yaml)
+input:
+  type: terrain
+  label: "Elevation"
+  # subtitle: "..."         # optional: replaces the catalog subtitle on the maps
+
+dem:
+  # "copernicus" reads Copernicus GLO-30 COG tiles over HTTPS (only the window needed).
+  # "local" reads a GeoTIFF from local_path (any CRS; it is reprojected).
+  source: copernicus
+  local_path: data/raw/dem.tif
+  credits: null              # REQUIRED when source: local (e.g. "LiDAR DEM, <provider>, <year>")
+  copernicus_url_template: "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{lat}_00_{lon}_00_DEM/Copernicus_DSM_COG_10_{lat}_00_{lon}_00_DEM.tif"
+  cache_dir: data/raw
+  resolution_m: 30
+
+aoi:
+  mask: null                # optional polygon file: blank everything outside it
+                            # (e.g. data/aoi/boundary.geojson)
+
+preprocess:
+  smooth_sigma_px: 1.5      # Gaussian smoothing before contouring (0 = off)
+
+contours:
+  interval_m: 20            # contour spacing (terrain)
+  min_vertices: 6           # drop tiny contour fragments
+  # Other surfaces: levels (fixed list, same scale across cities) > interval > n_levels
+  # levels: [100, 500, 1000, 2500, 5000, 10000]
+  # interval: 500
+  # n_levels: 20
+  # min_value: 100          # with n_levels: where the first level starts
+  # transform: none         # none | log | sqrt
+
+tanaka:
+  light_azimuth_deg: 315    # direction the light comes FROM (315 = northwest)
+  light_color: "#f4f1e8"
+  dark_color: "#1b2433"
+  lines_from_palette: false # true: take light/dark from a custom tanaka palette in render.fill_colormap
+  width_min: 0.15
+  width_max: 1.3
+
+shadow:
+  mode: lines               # none | lines (drop shadow under contours) | terrace (stepped paper layers)
+  # Stack as many layers as you like (like QGIS draw effects). First = closest to the lines.
+  # distance_pt: how far it falls, away from the light; alpha: strength;
+  # softness_steps: stacked copies (more = softer); width_scale: lines mode only.
+  layers:
+    - { color: "#0d1418", alpha: 0.55, distance_pt: 1.0, softness_steps: 2, width_scale: 1.5 }   # tight, dark
+    - { color: "#0d1418", alpha: 0.30, distance_pt: 4.0, softness_steps: 6, width_scale: 3.0 }   # wide, soft
+
+render:
+  outputs: [tanaka]         # tanaka | hexagons | hexagons_3d (any combination)
+  fill_colormap: [ "#5d7a72", "#8a9a7b", "#b5ab86", "#cdbb98", "#e2d6c0" ]
+  # or a palette name (see: python scripts/palettes_cli.py list):
+  # fill_colormap: crameri:bamako
+  # fill_colormap: custom:pinar_amanecer
+  # fill_colormap: {spec: crameri:oleron, ramp_range: [0.55, 0.95], n: 9, reverse: false}
+  poster_check: false       # true: colour-blind / greyscale / phone views of every map in checks/
+  fill_alpha: 1.0
+  background: "#2b3a42"
+  title_color: "#f4f1e8"
+  figure_width_in: 10
+  dpi: 300
+  formats: [png]
+  credits: >-
+    Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018,
+    provided under COPERNICUS by the European Union and ESA
+
+hexagons:                   # used when render.outputs includes hexagons
+  grid: flat_hex            # flat_hex (no extra package) | h3 (pip install h3)
+  cell_area_km2: 0.25       # flat_hex size
+  resolution: 8             # h3 resolution (8 ≈ 0.74 km², 9 ≈ 0.11 km²)
+  value: auto               # auto | sum | mean | density
+  empty_cells: hide         # hide | show_zero
+
+hexagons_3d:                # used when render.outputs includes hexagons_3d (pip install pyvista)
+  max_height_frac: 0.12     # tallest column, as a fraction of the map width
+  base_height_frac: 0.004   # thickness of the lowest tiles
+  gap: 0.06                 # seam between hexagons (fraction of their size)
+  low_cells: flat           # flat: hexagons below the lowest level as flat tiles | hide
+  camera: { azimuth: -15, elevation: 38, zoom: 1.15 }   # azimuth 0 = looking north
+  light_elevation: 40       # sun height; direction = tanaka.light_azimuth_deg
+  shadows: true
+  shadow_strength: 0.28     # opacity of the soft shadows
+  shadow_softness: 2.5      # edge blur
+  shadow_color: "#3b2a1c"
+  background: "#efebe4"     # cream page
+  title_color: "#7d7a74"
+  colormap: ["#f4f0dc", "#ecd9a8", "#e3b071", "#cf7d3f", "#a24a1f", "#6e2a12"]   # or a palette name, e.g. crameri:lajolla
+  window_px: [3000, 2000]   # render size before cropping
+
+summary:
+  by_zone: false            # true -> one row per zone: city, department... (boundaries REQUIRED)
+  boundaries: null          # GeoJSON (WGS84) or GeoPackage (needs pyogrio + shapely)
+  name_field: name          # column with the zone name
+
+palettes:
+  library: catalogs/palettes_custom.yaml   # your saved palettes
+  # checks: {min_line_contrast: 15, min_lightness_span: 30}   # optional thresholds
+
+output:
+  dir: output
+  run_log: output/run_log.csv

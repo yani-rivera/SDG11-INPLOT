@@ -14,6 +14,8 @@ def _merge(base, extra):
 
 def _read(path):
     """Read a config. One that says `extends: other.yaml` only holds what changes (such as a translation)."""
+    if not path.exists():
+        raise SystemExit(f"{path} not found. Start from the template: copy config/templates/{path.name} to {path}")
     cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
     if "extends" not in cfg:
         return cfg

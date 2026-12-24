@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-12-24)
+
+- Adds the templates for any city or country announced in 1.0.0 (`config/templates/`, `catalogs/templates/`).
+- If a layers config is missing, the message says which template to copy.
+- Adds `CITATION.cff` with keywords; the license carries the author's name.
+- One version number for the whole project.
+
 ## 1.0.0 (2026-12-24)
 
 First public release: terrain, population, points and stacked layers maps, the interactive, and templates for any city or country.

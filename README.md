@@ -40,6 +40,8 @@ Every run also records the package versions it used in `provenance.json`. Keep `
 
 ## Run
 
+First copy the settings you need from `config/templates/` to `config/`, and from `catalogs/templates/` to `catalogs/` (see `config/templates/README.md`). For a whole country, use `country_population.yaml`.
+
 ```bash
 python scripts/run.py --config config/config.yaml                 # terrain
 python scripts/run.py --config config/population.yaml             # population, city

@@ -1,0 +1,154 @@
+# Custom palette library for SDG11-INPLOT.
+# Edit by hand or with: python scripts/palettes_cli.py create ...
+# Names keep accents and Ñ (cañada and canada are different names).
+palettes:
+  arrecife:
+    colors:
+    - '#134953'
+    - '#1d6470'
+    - '#3a8c92'
+    - '#62a8a3'
+    - '#97c7bd'
+    created: '2026-12-03T00:00:00+00:00'
+    description: Reef teal
+    kind: tanaka
+    light: '#effbf7'
+    shadow: '#061f26'
+  atardecer:
+    colors:
+    - '#463360'
+    - '#6b3e6e'
+    - '#a5536b'
+    - '#c97a62'
+    - '#e0a679'
+    created: '2026-12-03T00:00:00+00:00'
+    description: Sunset
+    kind: tanaka
+    light: '#fff3df'
+    shadow: '#181229'
+  azul_clasico:
+    colors:
+    - '#2e415a'
+    - '#3f5a7a'
+    - '#5e7c9c'
+    - '#7f9ab6'
+    - '#a7bccf'
+    created: '2026-12-03T00:00:00+00:00'
+    description: Classic cool Tanaka
+    kind: tanaka
+    light: '#f2f6fa'
+    shadow: '#111a27'
+  lavanda:
+    check:
+      passed: true
+      warnings: []
+    colors:
+    - '#4a3360'
+    - '#6e4f86'
+    - '#9572a8'
+    - '#b994c3'
+    - '#d4b5d8'
+    created: '2026-12-03T11:58:51+00:00'
+    description: 'Lavender: plum to soft lilac'
+    kind: tanaka
+    light: '#fff4fb'
+    shadow: '#1c1226'
+  lila_suave:
+    check:
+      passed: false
+      warnings:
+      - 'Small lightness span (21): weak in greyscale.'
+    colors:
+    - '#958cae'
+    - '#a69aba'
+    - '#b6a8c5'
+    - '#c5b6d0'
+    - '#d4c4db'
+    created: '2026-12-03T11:59:52+00:00'
+    description: 'Soft lilac: pale lavender tones'
+    kind: tanaka
+    light: '#ffffff'
+    shadow: '#5d5470'
+  malva_rubor:
+    check:
+      passed: false
+      warnings:
+      - 'Small lightness span (19): weak in greyscale.'
+    colors:
+    - '#ad89a7'
+    - '#be96af'
+    - '#cea2b6'
+    - '#ddafbd'
+    - '#ebbcc3'
+    created: '2026-12-03T11:59:53+00:00'
+    description: Mauve to blush
+    kind: tanaka
+    light: '#ffffff'
+    shadow: '#71546c'
+  orquidea:
+    check:
+      passed: true
+      warnings: []
+    colors:
+    - '#5a2c54'
+    - '#7d3c70'
+    - '#a8578f'
+    - '#cf7fae'
+    - '#ebb1cc'
+    created: '2026-12-03T11:58:52+00:00'
+    description: 'Orchid: deep plum to orchid pink'
+    kind: tanaka
+    light: '#fff3f7'
+    shadow: '#1d0f1b'
+  papel_tinta:
+    colors:
+    - '#8c8c86'
+    - '#9e9d97'
+    - '#b0afa9'
+    - '#c0bfb9'
+    - '#cfcec8'
+    created: '2026-12-03T00:00:00+00:00'
+    description: Paper and ink, closest to Tanaka's original look
+    kind: tanaka
+    light: '#ffffff'
+    shadow: '#33332f'
+  petalo:
+    check:
+      passed: false
+      warnings:
+      - 'Small lightness span (19): weak in greyscale.'
+    colors:
+    - '#a68bb1'
+    - '#b898b9'
+    - '#c9a4c0'
+    - '#d8b0c7'
+    - '#e7bdce'
+    created: '2026-12-03T11:59:52+00:00'
+    description: 'Petal: soft lilac to blush pink'
+    kind: tanaka
+    light: '#ffffff'
+    shadow: '#6d5573'
+  pinar_amanecer:
+    colors:
+    - '#304b3b'
+    - '#4f6f52'
+    - '#7d9471'
+    - '#a9ab84'
+    - '#cfc6a4'
+    created: '2026-12-03T00:00:00+00:00'
+    description: Pine at dawn
+    kind: tanaka
+    light: '#fff6e0'
+    shadow: '#15221b'
+  tierra_cafe:
+    colors:
+    - '#4a3427'
+    - '#5c4030'
+    - '#8a6448'
+    - '#a98460'
+    - '#c9ab86'
+    created: '2026-12-03T00:00:00+00:00'
+    description: Coffee earth
+    kind: tanaka
+    light: '#fbf0dd'
+    shadow: '#1a110b'
